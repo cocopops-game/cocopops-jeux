@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CocoPops Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial Black', sans-serif;
+            background: linear-gradient(135deg, #8B4513 0%, #D2691E 50%, #8B4513 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            overflow-x: hidden;
+            padding: 20px;
+        }
+
+        .container {
+            text-align: center;
+            padding: 20px;
+            max-width: 800px;
+            width: 100%;
+        }
+
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 4px 4px 8px rgba(0,0,0,0.5);
+            animation: pulse 2s infinite;
+            color: #FFD700;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .stats {
+            background: rgba(139, 69, 19, 0.4);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 20px;
+            margin: 20px 0;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+            border: 3px solid #FFD700;
+        }
+
+        .stat-item {
+            font-size: 1.3em;
+            margin: 8px 0;
+            font-weight: bold;
+        }
+
+        .car-display {
+            font-size: 8em;
+            margin: 30px 0;
+            cursor: pointer;
+            transition: transform 0.1s;
+            user-select: none;
+            filter: drop-shadow(0 10px 20px rgba(0,0,0,0.5));
+        }
+
+        .car-display:hover {
+            transform: scale(1.1);
+        }
+
+        .car-display:active {
+            transform: scale(0.95);
+        }
+
+        .click-effect {
+            position: fixed;
+            font-size: 2em;
+            font-weight: bold;
+            pointer-events: none;
+            animation: floatUp 1s ease-out forwards;
+            z-index: 1000;
+        }
+
+        @keyframes floatUp {
+            0% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-100px);
+            }
+        }
+
+        .upgrades {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .upgrade-btn {
+            background: linear-gradient(135deg, #8B4513 0%, #D2691E 100%);
+            border: 3px solid #FFD700;
+            border-radius: 15px;
+            padding: 15px;
+            color: white;
+            font-size: 0.9em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+
+        .upgrade-btn:hover:not(:disabled) {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(255,215,0,0.4);
+        }
+
+        .upgrade-btn:disabled {
+            background: #555;
+            border-color: #777;
+            cursor: not-allowed;
+            transform: none;
+            opacity: 0.6;
+        }
+
+        .level-section {
+            margin-top: 30px;
+            background: rgba(0,0,0,0.3);
+            padding: 20px;
+            border-radius: 20px;
+            border: 2px solid #FFD700;
+        }
+
+        .level-section h2 {
+            color: #FFD700;
+            margin-bottom: 15px;
+        }
+
+        .level-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+            gap: 8px;
+            max-height: 400px;
+            overflow-y: auto;
+            padding: 10px;
+        }
+
+        .level-btn {
+            background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+            border: 2px solid #FFD700;
+            border-radius: 10px;
+            padding: 12px 8px;
+            color: #8B4513;
+            font-size: 0.85em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 2px 8px rgba(255,215,0,0.3);
+        }
+
+        .level-btn:hover:not(:disabled) {
+            transform: scale(1.05);
+            box-shadow: 0 4px 15px rgba(255,215,0,0.6);
+        }
+
+        .level-btn:disabled {
+            background: #555;
+            border-color: #777;
+            cursor: not-allowed;
+            color: #999;
+            opacity: 0.5;
+        }
+
+        .level-btn.unlocked {
+            background: linear-gradient(135deg, #00ff88 0%, #00cc66 100%);
+            color: white;
+        }
+
+        .level-btn.current {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+            color: white;
+            animation: glow 1.5s ease-in-out infinite;
+        }
+
+        @keyframes glow {
+            0%, 100% { box-shadow: 0 0 5px rgba(255,107,107,0.5); }
+            50% { box-shadow: 0 0 20px rgba(255,107,107,0.8); }
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 30px;
+            background: rgba(0,0,0,0.4);
+            border-radius: 15px;
+            margin: 15px 0;
+            overflow: hidden;
+            border: 2px solid #FFD700;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #FFD700 0%, #FFA500 100%);
+            transition: width 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: #8B4513;
+        }
+
+        .signature {
+            margin-top: 40px;
+            padding: 15px;
+            font-family: 'Brush Script MT', cursive, 'Arial';
+            font-size: 1.2em;
+            color: #FFD700;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            opacity: 0.8;
+            font-style: italic;
+        }
+
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(0,0,0,0.3);
+            border-radius: 5px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #FFD700;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🍫 COCOPOPS GAME 🍫</h1>
+        
+        <div class="stats">
+            <div class="stat-item">🍫 CocoPops: <span id="carCount">0</span></div>
+            <div class="stat-item">⚡ Par seconde: <span id="cps">0</span></div>
+            <div class="stat-item">⭐ Niveau: <span id="currentLevel">1</span> / 100</div>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressBar">0%</div>
+        </div>
+
+        <div class="car-display" id="carEmoji" onclick="clickCar()">🏎️</div>
+
+        <div class="upgrades">
+            <button class="upgrade-btn" onclick="buyUpgrade('mechanic')" id="mechanicBtn">
+                👨‍🔧 Mécanicien<br>
+                Coût: <span id="mechanicCost">15</span><br>
+                +1/s | LV: <span id="mechanicLevel">0</span>
+            </button>
+            
+            <button class="upgrade-btn" onclick="buyUpgrade('garage')" id="garageBtn">
+                🏢 Garage<br>
+                Coût: <span id="garageCost">100</span><br>
+                +5/s | LV: <span id="garageLevel">0</span>
+            </button>
+            
+            <button class="upgrade-btn" onclick="buyUpgrade('dealer')" id="dealerBtn">
+                💼 Concessionnaire<br>
+                Coût: <span id="dealerCost">500</span><br>
+                +20/s | LV: <span id="dealerLevel">0</span>
+            </button>
+            
+            <button class="upgrade-btn" onclick="buyUpgrade('factory')" id="factoryBtn">
+                🏭 Usine<br>
+                Coût: <span id="factoryCost">2500</span><br>
+                +80/s | LV: <span id="factoryLevel">0</span>
+            </button>
+
+            <button class="upgrade-btn" onclick="buyUpgrade('corporation')" id="corporationBtn">
+                🏙️ Corporation<br>
+                Coût: <span id="corporationCost">10000</span><br>
+                +300/s | LV: <span id="corporationLevel">0</span>
+            </button>
+
+            <button class="upgrade-btn" onclick="buyUpgrade('empire')" id="empireBtn">
+                👑 Empire<br>
+                Coût: <span id="empireCost">50000</span><br>
+                +1000/s | LV: <span id="empireLevel">0</span>
+            </button>
+        </div>
+
+        <div class="level-section">
+            <h2>🎯 NIVEAUX (Cliquez pour débloquer)</h2>
+            <div class="level-grid" id="levelGrid"></div>
+        </div>
+
+        <div class="signature">
+            ✨ Créé par Lohan Bonnet ✨
+        </div>
+    </div>
+
+    <script>
+        const cars = ['🏎️', '🚗', '🚙', '🚕', '🚌', '🏎', '🚓', '🚑'];
+        let carCount = 0;
+        let carsPerSecond = 0;
+        let currentLevel = 1;
+        let levelMultiplier = 1;
+
+        const upgrades = {
+            mechanic: { level: 0, baseCost: 15, cps: 1, costMultiplier: 1.2 },
+            garage: { level: 0, baseCost: 100, cps: 5, costMultiplier: 1.22 },
+            dealer: { level: 0, baseCost: 500, cps: 20, costMultiplier: 1.25 },
+            factory: { level: 0, baseCost: 2500, cps: 80, costMultiplier: 1.28 },
+            corporation: { level: 0, baseCost: 10000, cps: 300, costMultiplier: 1.3 },
+            empire: { level: 0, baseCost: 50000, cps: 1000, costMultiplier: 1.35 }
+        };
+
+        const levels = {};
+        for (let i = 2; i <= 100; i++) {
+            const baseCost = Math.floor(50 * Math.pow(1.35, i - 1));
+            const multiplier = 1 + (i - 1) * 0.15;
+            levels[i] = {
+                cost: baseCost,
+                multiplier: parseFloat(multiplier.toFixed(2))
+            };
+        }
+
+        function clickCar() {
+            carCount += levelMultiplier;
+            updateDisplay();
+            createClickEffect(event);
+            animateCar();
+        }
+
+        function animateCar() {
+            const carEmoji = document.getElementById('carEmoji');
+            const randomCar = cars[Math.floor(Math.random() * cars.length)];
+            carEmoji.textContent = randomCar;
+        }
+
+        function createClickEffect(e) {
+            const effect = document.createElement('div');
+            effect.className = 'click-effect';
+            effect.textContent = '+' + levelMultiplier.toFixed(1);
+            effect.style.left = e.clientX + 'px';
+            effect.style.top = e.clientY + 'px';
+            effect.style.color = '#FFD700';
+            document.body.appendChild(effect);
+            setTimeout(() => effect.remove(), 1000);
+        }
+
+        function buyUpgrade(type) {
+            const upgrade = upgrades[type];
+            const cost = Math.floor(upgrade.baseCost * Math.pow(upgrade.costMultiplier, upgrade.level));
+            
+            if (carCount >= cost) {
+                carCount -= cost;
+                upgrade.level++;
+                recalculateCPS();
+                updateDisplay();
+            }
+        }
+
+        function buyLevel(level) {
+            const levelData = levels[level];
+            if (carCount >= levelData.cost && currentLevel === level - 1) {
+                carCount -= levelData.cost;
+                currentLevel = level;
+                levelMultiplier = levelData.multiplier;
+                recalculateCPS();
+                updateDisplay();
+            }
+        }
+
+        function recalculateCPS() {
+            let baseCPS = 0;
+            for (let type in upgrades) {
+                const upgrade = upgrades[type];
+                baseCPS += upgrade.cps * upgrade.level;
+            }
+            carsPerSecond = baseCPS * levelMultiplier;
+        }
+
+        function updateDisplay() {
+            document.getElementById('carCount').textContent = Math.floor(carCount).toLocaleString();
+            document.getElementById('cps').textContent = carsPerSecond.toFixed(1);
+            document.getElementById('currentLevel').textContent = currentLevel;
+
+            const nextLevelCost = levels[currentLevel + 1] ? levels[currentLevel + 1].cost : 0;
+            const progress = nextLevelCost > 0 ? Math.min((carCount / nextLevelCost) * 100, 100) : 100;
+            const progressBar = document.getElementById('progressBar');
+            progressBar.style.width = progress + '%';
+            progressBar.textContent = progress.toFixed(1) + '%';
+
+            for (let type in upgrades) {
+                const upgrade = upgrades[type];
+                const cost = Math.floor(upgrade.baseCost * Math.pow(upgrade.costMultiplier, upgrade.level));
+                document.getElementById(type + 'Cost').textContent = cost.toLocaleString();
+                document.getElementById(type + 'Level').textContent = upgrade.level;
+                document.getElementById(type + 'Btn').disabled = carCount < cost;
+            }
+
+            updateLevelButtons();
+        }
+
+        function updateLevelButtons() {
+            const levelGrid = document.getElementById('levelGrid');
+            
+            if (levelGrid.children.length === 0) {
+                for (let i = 1; i <= 100; i++) {
+                    const btn = document.createElement('button');
+                    btn.className = 'level-btn';
+                    btn.id = 'level' + i + 'Btn';
+                    btn.dataset.level = i;
+                    levelGrid.appendChild(btn);
+                }
+            }
+            
+            for (let i = 1; i <= 100; i++) {
+                const btn = document.getElementById('level' + i + 'Btn');
+                btn.className = 'level-btn';
+                
+                if (i === 1) {
+                    btn.classList.add('unlocked');
+                    btn.innerHTML = `LV ${i}<br>✓`;
+                    btn.disabled = true;
+                    btn.onclick = null;
+                } else if (currentLevel >= i) {
+                    btn.classList.add('unlocked');
+                    btn.innerHTML = `LV ${i}<br>✓`;
+                    btn.disabled = true;
+                    btn.onclick = null;
+                } else if (currentLevel === i - 1) {
+                    btn.classList.add('current');
+                    const levelData = levels[i];
+                    btn.innerHTML = `LV ${i}<br>${levelData.cost.toLocaleString()}<br>x${levelData.multiplier}`;
+                    btn.disabled = carCount < levelData.cost;
+                    btn.onclick = () => buyLevel(i);
+                } else {
+                    const levelData = levels[i];
+                    btn.innerHTML = `LV ${i}<br>🔒<br>${levelData.cost.toLocaleString()}`;
+                    btn.disabled = true;
+                    btn.onclick = null;
+                }
+            }
+        }
+
+        let updateCounter = 0;
+        setInterval(() => {
+            carCount += carsPerSecond / 10;
+            updateCounter++;
+            
+            if (updateCounter >= 5) {
+                updateDisplay();
+                updateCounter = 0;
+            } else {
+                document.getElementById('carCount').textContent = Math.floor(carCount).toLocaleString();
+                
+                const nextLevelCost = levels[currentLevel + 1] ? levels[currentLevel + 1].cost : 0;
+                if (nextLevelCost > 0) {
+                    const progress = Math.min((carCount / nextLevelCost) * 100, 100);
+                    const progressBar = document.getElementById('progressBar');
+                    progressBar.style.width = progress + '%';
+                    progressBar.textContent = progress.toFixed(1) + '%';
+                }
+            }
+        }, 100);
+
+        updateDisplay();
+        updateLevelButtons();
+    </script>
+</body>
+</html>
